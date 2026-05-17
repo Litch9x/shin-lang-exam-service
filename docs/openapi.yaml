@@ -1,0 +1,134 @@
+openapi: 3.0.3
+info:
+  title: Shin-Lang Exam Service
+  version: "1.0.0"
+  description: |
+    Quản lý đề thi mock (TOEIC / IELTS / JLPT / HSK ...).
+    Tất cả endpoint dưới `/api/v1/*` đều yêu cầu JWT.
+servers:
+  - url: http://localhost
+    description: Local Traefik gateway
+  - url: http://localhost:8084
+    description: Direct
+tags:
+  - name: exams
+security:
+  - bearerAuth: []
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      security: []
+      responses: { "200": { description: OK } }
+  /api/v1/exams:
+    get:
+      tags: [exams]
+      summary: Liệt kê đề thi
+      parameters:
+        - $ref: "#/components/parameters/AcceptLanguage"
+        - { name: learn, in: query, schema: { type: string, enum: [en, ja, zh] } }
+        - { name: level, in: query, schema: { type: string, example: N5 } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ExamList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [exams]
+      summary: Tạo đề thi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExamUpsert" }
+      responses:
+        "201": { description: Created }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /api/v1/exams/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [exams]
+      summary: Chi tiết đề thi
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Exam" } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [exams]
+      summary: Cập nhật đề thi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExamUpsert" }
+      responses:
+        "200": { description: Updated }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [exams]
+      summary: Xóa đề thi
+      responses:
+        "200": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      schema: { type: string, enum: [vi, en, ja, zh], default: vi }
+  schemas:
+    Exam:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        language: { type: string }
+        level: { type: string }
+        name: { type: string }
+        duration_min: { type: integer }
+        question_count: { type: integer }
+    ExamList:
+      type: object
+      properties:
+        message: { type: string }
+        ui_lang: { type: string }
+        total: { type: integer }
+        page: { type: integer }
+        page_size: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Exam" }
+    ExamUpsert:
+      type: object
+      required: [code, language]
+      properties:
+        code: { type: string }
+        language: { type: string, enum: [en, ja, zh] }
+        level: { type: string }
+        name_vi: { type: string }
+        name_en: { type: string }
+        name_ja: { type: string }
+        name_zh: { type: string }
+        duration_min: { type: integer }
+        question_count: { type: integer }
+    Error:
+      type: object
+      properties: { error: { type: string }, detail: { type: string } }
+  responses:
+    BadRequest:
+      description: Bad request
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthorized:
+      description: Unauthorized
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
