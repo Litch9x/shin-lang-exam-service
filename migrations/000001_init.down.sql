@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS exam_attempts;
+DROP TABLE IF EXISTS exams;
