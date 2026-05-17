@@ -1,0 +1,29 @@
+[error.missing_token]
+other = "認証トークンがありません"
+
+[error.invalid_token]
+other = "トークンが無効または期限切れです"
+
+[error.invalid_payload]
+other = "リクエストデータが無効です"
+
+[error.invalid_id]
+other = "IDが無効です"
+
+[error.not_found]
+other = "見つかりません"
+
+[error.internal]
+other = "サーバー内部エラー"
+
+[exam.list_success]
+other = "模試一覧の取得に成功しました"
+
+[exam.create_success]
+other = "模試の作成に成功しました"
+
+[exam.update_success]
+other = "模試の更新に成功しました"
+
+[exam.delete_success]
+other = "模試の削除に成功しました"

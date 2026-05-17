@@ -1,0 +1,29 @@
+[error.missing_token]
+other = "Missing authentication token"
+
+[error.invalid_token]
+other = "Invalid or expired token"
+
+[error.invalid_payload]
+other = "Invalid request payload"
+
+[error.invalid_id]
+other = "Invalid ID"
+
+[error.not_found]
+other = "Not found"
+
+[error.internal]
+other = "Internal server error"
+
+[exam.list_success]
+other = "Exams retrieved successfully"
+
+[exam.create_success]
+other = "Exam created successfully"
+
+[exam.update_success]
+other = "Exam updated successfully"
+
+[exam.delete_success]
+other = "Exam deleted successfully"
